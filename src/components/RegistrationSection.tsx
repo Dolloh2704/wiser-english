@@ -21,6 +21,7 @@ import {
   readCourseSelection,
   type CourseSelection,
 } from "@/lib/registration";
+import { addLead } from "@/lib/storage";
 
 const TARGET_AUDIENCES = [
   "Sinh viên Y / RHM / Dược",
@@ -113,6 +114,15 @@ export default function RegistrationSection() {
       setErrorMsg("Số điện thoại chưa hợp lệ. Vui lòng kiểm tra lại (9–11 chữ số).");
       return;
     }
+
+    addLead({
+      fullName: trimmedName,
+      phone: trimmedPhone,
+      audience,
+      courseOrService: course,
+      note: note.trim(),
+      source: "Form Tư vấn / Học thử",
+    });
 
     setErrorMsg(null);
     setSubmitted(true);

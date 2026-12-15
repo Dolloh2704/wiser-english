@@ -29,12 +29,12 @@ export const SITE = {
 } as const;
 
 export const NAV_LINKS = [
-  { label: "Về chúng tôi", href: "#ve-chung-toi" },
-  { label: "Khóa học", href: "#khoa-hoc" },
-  { label: "Lịch khai giảng", href: "#lich-khai-giang" },
-  { label: "Test trình độ", href: "#test-trinh-do" },
-  { label: "Biên phiên dịch", href: "#bien-phien-dich" },
-  { label: "Tài liệu", href: "#tai-lieu" },
+  { label: "Khóa học", href: "/khoa-hoc" },
+  { label: "Lịch khai giảng", href: "/lich-khai-giang" },
+  { label: "Test trình độ", href: "/test-trinh-do" },
+  { label: "Biên phiên dịch", href: "/bien-phien-dich" },
+  { label: "Tài liệu", href: "/tai-lieu" },
+  { label: "Liên hệ", href: "/lien-he" },
 ] as const;
 
-export const REGISTER_HREF = "#dang-ky";
+export const REGISTER_HREF = "/lien-he";

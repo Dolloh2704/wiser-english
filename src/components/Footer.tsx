@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MapPin, Phone, Mail, Globe, ArrowUpRight } from "lucide-react";
 import Logo from "./Logo";
 import { NAV_LINKS, SITE } from "@/lib/site";
@@ -75,15 +76,24 @@ export default function Footer() {
               Khám phá
             </h2>
             <ul className="mt-5 space-y-3">
+              <li>
+                <Link
+                  href="/"
+                  className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-accent"
+                >
+                  <span className="h-1 w-1 rounded-full bg-medical transition-all group-hover:w-3 group-hover:bg-accent" />
+                  Trang chủ
+                </Link>
+              </li>
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <Link
                     href={link.href}
                     className="group inline-flex items-center gap-2 text-sm transition-colors hover:text-accent"
                   >
                     <span className="h-1 w-1 rounded-full bg-medical transition-all group-hover:w-3 group-hover:bg-accent" />
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -156,9 +166,20 @@ export default function Footer() {
           <p>
             © 2026 {SITE.fullName}. Bảo lưu mọi quyền.
           </p>
-          <p className="font-semibold text-slate-200">
-            Wiser <span className="text-accent">Everyday!</span>
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/admin"
+              className="text-slate-400 underline-offset-4 transition-colors hover:text-accent hover:underline"
+            >
+              Cổng quản trị (Admin)
+            </Link>
+            <span aria-hidden="true" className="text-slate-600">
+              ·
+            </span>
+            <p className="font-semibold text-slate-200">
+              Wiser <span className="text-accent">Everyday!</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

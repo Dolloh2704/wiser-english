@@ -15,6 +15,7 @@ import {
   Languages,
 } from "lucide-react";
 import { SITE } from "@/lib/site";
+import { addLead } from "@/lib/storage";
 
 const SERVICES = [
   {
@@ -100,6 +101,15 @@ export default function TranslationSection() {
       setFormError("Số điện thoại chưa hợp lệ. Vui lòng nhập 9–11 chữ số.");
       return;
     }
+    addLead({
+      fullName: trimmedName,
+      phone: phone.trim(),
+      audience: "Khách hàng Dịch thuật Y khoa",
+      courseOrService: serviceType,
+      note: note.trim(),
+      source: "Form Báo giá Dịch thuật",
+    });
+
     setFormError(null);
     setSubmitted(true);
   };

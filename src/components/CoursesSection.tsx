@@ -20,15 +20,29 @@ import {
   type CourseCategory,
 } from "@/lib/courses";
 import { selectCourseAndScroll } from "@/lib/registration";
+import { getManagedCourses, STORAGE_UPDATED_EVENT } from "@/lib/storage";
 
 export default function CoursesSection() {
+  const [courses, setCourses] = useState<Course[]>(COURSES);
   const [activeTab, setActiveTab] = useState<"all" | CourseCategory>("all");
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
+  useEffect(() => {
+    const sync = () => setCourses(getManagedCourses());
+    const frameId = window.requestAnimationFrame(sync);
+    window.addEventListener(STORAGE_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener(STORAGE_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const filteredCourses =
     activeTab === "all"
-      ? COURSES
-      : COURSES.filter((course) => course.category === activeTab);
+      ? courses
+      : courses.filter((course) => course.category === activeTab);
 
   // Khóa cuộn nền & đóng modal bằng phím Esc
   useEffect(() => {

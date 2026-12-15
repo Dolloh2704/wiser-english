@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   ClipboardCheck,
@@ -113,8 +114,8 @@ export default function Hero() {
           </ul>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <a
-              href="#test-trinh-do"
+            <Link
+              href="/test-trinh-do"
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-medical px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-medical/30 transition-all hover:-translate-y-0.5 hover:bg-medical-dark hover:shadow-xl hover:shadow-medical/40 sm:px-7 sm:py-4 sm:text-base"
             >
               <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -123,14 +124,14 @@ export default function Hero() {
                 className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
                 aria-hidden="true"
               />
-            </a>
-            <a
+            </Link>
+            <Link
               href={REGISTER_HREF}
               className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-medical bg-white px-5 py-3.5 text-sm font-bold text-medical transition-all hover:-translate-y-0.5 hover:bg-medical-light sm:px-7 sm:py-4 sm:text-base"
             >
               <MessagesSquare className="h-5 w-5 shrink-0" aria-hidden="true" />
               Nhận tư vấn lộ trình
-            </a>
+            </Link>
           </div>
         </div>
 

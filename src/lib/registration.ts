@@ -8,8 +8,8 @@
 
 export const SELECTED_COURSE_KEY = "wiser:selected-course";
 export const COURSE_SELECTED_EVENT = "wiser:course-selected";
+export const NAVIGATE_EVENT = "wiser:navigate";
 export const REGISTER_SECTION_ID = "dang-ky";
-const FALLBACK_SECTION_ID = "lien-he";
 
 export type CourseSelection = {
   /** Tên khóa học / ưu đãi đã chọn */
@@ -54,14 +54,19 @@ export function readCourseSelection(): CourseSelection | null {
 }
 
 export function scrollToRegister() {
-  const target =
-    document.getElementById(REGISTER_SECTION_ID) ??
-    document.getElementById(FALLBACK_SECTION_ID);
-  if (!target) return;
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (target.id === REGISTER_SECTION_ID) {
+  const target = document.getElementById(REGISTER_SECTION_ID);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.replaceState(null, "", `#${REGISTER_SECTION_ID}`);
+    return;
   }
+
+  // Nếu đang ở trang con không có form #dang-ky, chuyển mượt sang /lien-he qua Next Router
+  window.dispatchEvent(
+    new CustomEvent<string>(NAVIGATE_EVENT, {
+      detail: `/lien-he#${REGISTER_SECTION_ID}`,
+    }),
+  );
 }
 
 export function selectCourseAndScroll(

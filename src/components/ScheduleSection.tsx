@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarDays,
   Clock,
@@ -13,80 +13,41 @@ import {
 } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { selectCourseAndScroll } from "@/lib/registration";
+import {
+  DEFAULT_SCHEDULES,
+  getSchedules,
+  STORAGE_UPDATED_EVENT,
+  type ClassFormat,
+  type ClassStatus,
+  type ScheduleItem,
+} from "@/lib/storage";
 
-type ClassFormat = "offline" | "online";
-
-type ScheduleItem = {
-  id: string;
-  courseName: string;
-  classCode: string;
-  format: ClassFormat;
-  location: string;
-  schedule: string;
-  startDate: string;
-  slotsLeft: number;
-};
-
-const UPCOMING_CLASSES: ScheduleItem[] = [
-  {
-    id: "yk-off-1",
-    courseName: "Anh Văn Chuyên Ngành Y Khoa (Y - RHM - Dược)",
-    classCode: "YK-CT01",
-    format: "offline",
-    location: "Cơ sở KDC 91B, Ninh Kiều, Cần Thơ",
-    schedule: "19:30 - 21:00 (Thứ 3, 5, CN)",
-    startDate: "Khai giảng hằng tháng",
-    slotsLeft: 3,
-  },
-  {
-    id: "yk-on-1",
-    courseName: "Anh Văn Chuyên Ngành Y Khoa (Y - RHM - Dược)",
-    classCode: "YK-ON02",
-    format: "online",
-    location: "Online tương tác trực tiếp qua Zoom",
-    schedule: "19:30 - 21:00 (Thứ 2, 4, 6)",
-    startDate: "Khai giảng hằng tháng",
-    slotsLeft: 4,
-  },
-  {
-    id: "vstep-off-1",
-    courseName: "Luyện Thi Chứng Chỉ B1 - B2 VSTEP Cấp Tốc",
-    classCode: "VS-CT01",
-    format: "offline",
-    location: "Cơ sở KDC 91B, Ninh Kiều, Cần Thơ",
-    schedule: "18:00 - 19:30 (Thứ 2, 4, 6)",
-    startDate: "Nhận ghi danh đợt mới",
-    slotsLeft: 3,
-  },
-  {
-    id: "toeic-on-1",
-    courseName: "Luyện Thi TOEIC 4 Kỹ Năng Thực Chiến",
-    classCode: "TO-ON01",
-    format: "online",
-    location: "Online tương tác trực tiếp qua Zoom",
-    schedule: "19:30 - 21:00 (Thứ 3, 5, 7)",
-    startDate: "Nhận ghi danh đợt mới",
-    slotsLeft: 5,
-  },
-  {
-    id: "gt-off-1",
-    courseName: "Tiếng Anh Giao Tiếp Ứng Dụng",
-    classCode: "GT-CT01",
-    format: "offline",
-    location: "Cơ sở KDC 91B, Ninh Kiều, Cần Thơ",
-    schedule: "18:00 - 19:30 (Thứ 3, 5, CN)",
-    startDate: "Nhận ghi danh đợt mới",
-    slotsLeft: 4,
-  },
-];
+function getStatusBadgeClass(status: ClassStatus): string {
+  if (status === "Đã đủ học viên") return "bg-slate-100 text-slate-600";
+  if (status === "Sắp đầy") return "bg-amber-100 text-amber-800";
+  return "bg-emerald-50 text-emerald-700";
+}
 
 export default function ScheduleSection() {
+  const [schedules, setSchedules] = useState<ScheduleItem[]>(DEFAULT_SCHEDULES);
   const [formatFilter, setFormatFilter] = useState<"all" | ClassFormat>("all");
+
+  useEffect(() => {
+    const sync = () => setSchedules(getSchedules());
+    const frameId = window.requestAnimationFrame(sync);
+    window.addEventListener(STORAGE_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener(STORAGE_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const classes =
     formatFilter === "all"
-      ? UPCOMING_CLASSES
-      : UPCOMING_CLASSES.filter((item) => item.format === formatFilter);
+      ? schedules
+      : schedules.filter((item) => item.format === formatFilter);
 
   const handleHoldSlot = (item: ScheduleItem) => {
     selectCourseAndScroll({
@@ -255,20 +216,29 @@ export default function ScheduleSection() {
                   </td>
 
                   <td className="px-6 py-5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${getStatusBadgeClass(item.status)}`}
+                    >
                       <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                      Còn {item.slotsLeft} suất ưu đãi
+                      {item.status === "Đã đủ học viên"
+                        ? item.status
+                        : `${item.status} (còn ${item.slotsLeft} suất)`}
                     </span>
                   </td>
 
                   <td className="px-6 py-5 text-right">
                     <button
                       type="button"
+                      disabled={item.status === "Đã đủ học viên"}
                       onClick={() => handleHoldSlot(item)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2.5 text-xs font-extrabold text-navy shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-dark hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2.5 text-xs font-extrabold text-navy shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-dark hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:hover:translate-y-0"
                     >
-                      Giữ suất ưu đãi
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {item.status === "Đã đủ học viên"
+                        ? "Đã hết suất"
+                        : "Giữ suất ưu đãi"}
+                      {item.status !== "Đã đủ học viên" && (
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
                     </button>
                   </td>
                 </tr>
@@ -335,17 +305,26 @@ export default function ScheduleSection() {
               </dl>
 
               <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${getStatusBadgeClass(item.status)}`}
+                >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                  Còn {item.slotsLeft} suất
+                  {item.status === "Đã đủ học viên"
+                    ? "Đã đủ lớp"
+                    : `Còn ${item.slotsLeft} suất`}
                 </span>
                 <button
                   type="button"
+                  disabled={item.status === "Đã đủ học viên"}
                   onClick={() => handleHoldSlot(item)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-navy shadow-sm transition-colors hover:bg-accent-dark hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-navy shadow-sm transition-colors hover:bg-accent-dark hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                 >
-                  Giữ suất ưu đãi
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  {item.status === "Đã đủ học viên"
+                    ? "Đã hết suất"
+                    : "Giữ suất ưu đãi"}
+                  {item.status !== "Đã đủ học viên" && (
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </article>
